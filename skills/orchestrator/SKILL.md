@@ -179,6 +179,16 @@ OpenCode has no fixed model pool; the user's providers decide. With a GitHub Cop
 
 Continue a subagent by passing the `sessionID` from its result on the next call. That reaches a running subagent and a finished one.
 
+### Codex CLI
+
+The facts below come from Codex CLI 0.160.0 and the Codex documentation, as of 2026-11-17. Where the installed tool schema differs, the schema wins.
+
+Delegation is the `spawn_agent` tool with the task message, `agent_type`, `model`, and `reasoning_effort`. Every call sets `model` and `reasoning_effort` explicitly. The tool's own description says to spawn subagents and to set these two fields only when the user or a skill asks for it: this skill is that request. Start the subagent without the history of this session: a subagent that forks the full history runs on the model of this session and accepts no override. Pick `agent_type` by the work: `explorer` for read-only search, `worker` for anything that edits files or runs commands, `default` for the rest. A custom agent file under `~/.codex/agents/` that sets its own model overrides the model of the call.
+
+Codex runs OpenAI models. The rows bind to the tiers of the GPT column in the Copilot model pool and to the efforts of the GitHub Copilot CLI tables, including the two escalations. Take the exact model id from the overrides that `spawn_agent` lists.
+
+Collect a result with `wait_agent`. Continue a subagent with `send_input` to its id, or with `followup_task` where the schema has that tool instead; `resume_agent` reopens a closed one. Close a subagent with `close_agent` when its subtask is done.
+
 ### Hermes Agent
 
 The facts below come from the source of Hermes Agent 0.21.3. Where the installed tool schema differs, the schema wins.
