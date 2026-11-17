@@ -125,6 +125,8 @@ Continuing a subagent: Copilot CLI 1.0.82 lists the tools `write_agent` and `rea
 
 The `hard` and `expert` rows use the same model and effort. Switching between them, or between agent aliases, is not an escalation.
 
+The tables bind the GPT family. For a task on the Claude family, take the model of the same tier from the pool table: `haiku` for `luna`, `sonnet` for `terra`, `opus` for `sol`, `fable` for `astra`. Keep the effort and the `agent_type` of the row. The agent file sets only the default model; the model of the call replaces it.
+
 Top model and higher effort need the user's approval (see "Steps the user approves"):
 
 | Escalation | model | reasoning_effort | agent_type |
