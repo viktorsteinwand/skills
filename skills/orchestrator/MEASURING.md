@@ -1,8 +1,8 @@
 # Checking the routing
 
-Measures, per routing row, what the subagents cost and whether their results held. Works on the Claude Code host only: the scripts read its session transcripts.
+Measures, per routing row, what the subagents cost and whether their results held. Works on the Claude Code harness only: the scripts read its session transcripts.
 
-`<transcript-dir>` is the project's transcript folder: `~/.claude/projects/` plus the project's working directory with every `/` replaced by `-`. Example: `/home/me/foo` becomes `~/.claude/projects/-home-me-foo`. `<skill-dir>` is the folder of this file; the scripts live in its `scripts/` folder.
+`<transcript-dir>` is the project's transcript folder: by default `~/.claude/projects/` plus the project's working directory with every `/` replaced by `-`. Example: `/home/me/foo` becomes `~/.claude/projects/-home-me-foo`. `<skill-dir>` is the folder of this file; the scripts live in its `scripts/` folder. `<scratchpad>` is a folder for temporary files: the scratchpad directory of the session where it has one, otherwise a new folder below the temporary directory of the system.
 
 Completion: a table per model and effort with runs, cost, and the counts of HELD, PATCHED, and REDONE results, plus a proposal for the routing table that the user decides on.
 

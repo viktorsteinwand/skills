@@ -10,10 +10,39 @@ Skills for AI coding agents such as Claude Code, GitHub Copilot CLI, Codex CLI, 
 
 ## Install
 
-Copy the skill folder into the skills directory of your agent, for example `skills/orchestrator` to `~/.claude/skills/orchestrator` for Claude Code.
+Copy the whole skill folder, for example `skills/orchestrator`, into the skills directory of your harness. A harness is the agent software that runs the model, such as Claude Code or Codex CLI. `SKILL.md` reads further files of the folder by relative path, so the folder must stay complete.
 
-GitHub Copilot CLI also needs the agent files: copy `skills/orchestrator/copilot-agents/*.agent.md` to `~/.copilot/agents/`.
+| Harness | Skills directory for one user | Skills directory in a project |
+| --- | --- | --- |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| GitHub Copilot CLI | `~/.copilot/skills/` or `~/.agents/skills/` | `.github/skills/`, `.claude/skills/`, or `.agents/skills/` |
+| Codex CLI | `~/.agents/skills/` | `.agents/skills/` |
+| pi | `~/.pi/agent/skills/` or `~/.agents/skills/` | `.pi/skills/` or `.agents/skills/` |
+| OpenCode | `~/.config/opencode/skills/`, `~/.claude/skills/`, or `~/.agents/skills/` | `.opencode/skills/`, `.claude/skills/`, or `.agents/skills/` |
+| Hermes Agent | `~/.hermes/skills/` | `.hermes/skills/` or `.agents/skills/`, after `hermes skills trust` |
+
+These are the default paths from the documentation of each harness, as of November 2026. An installation can move them, for example with `COPILOT_HOME`, `PI_CODING_AGENT_DIR`, or `HERMES_HOME`. On Windows a harness can use another default, as Hermes Agent does.
+
+Two harnesses need more than the skill folder:
+
+- GitHub Copilot CLI needs the agent files. Copy `skills/orchestrator/copilot-agents/*.agent.md` to `~/.copilot/agents/` for one user, or to `.github/agents/` in a project. The files need GitHub Copilot CLI 1.0.100 or newer: its changelog lists the field `include-custom-instructions` for 1.0.86 and the `search` tool alias for 1.0.100.
+- pi needs an extension that adds subagents, for example [pi-subagents](https://github.com/nicobailon/pi-subagents). Without one, the skill can only plan.
 
 ## Use
 
-Start the mode with `/orchestrator`. It stays on until you say "stop orchestrator".
+Start the mode by the name of the skill. It stays on until you say "stop orchestrator".
+
+| Harness | Start |
+| --- | --- |
+| Claude Code, GitHub Copilot CLI, Hermes Agent | `/orchestrator` |
+| Codex CLI | `$orchestrator`, or pick the skill under `/skills` |
+| pi | `/skill:orchestrator` |
+| OpenCode | `/skills`, then pick `orchestrator` |
+
+The skill sets `disable-model-invocation: true`, so the model does not start the mode on its own. Claude Code, GitHub Copilot CLI, pi, and OpenCode read this field. The Codex CLI documentation names another setting for it: `allow_implicit_invocation: false` in `agents/openai.yaml`, a file the skill folder carries. The documentation of Hermes Agent names no such field: there the model may load the skill when a task matches its description.
+
+## Choosing models
+
+The skill assigns a model and a reasoning effort to each kind of subtask. It has fixed tables for the Claude and GPT model families. Where no model of these families is available, it proposes a routing at session start, and you confirm or correct it.
+
+To compare models before you write your own routing, see [Artificial Analysis](https://artificialanalysis.ai/models). It publishes quality scores, token prices, and the cost of a benchmark run per model and per reasoning effort.

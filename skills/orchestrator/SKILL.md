@@ -18,17 +18,46 @@ Every delegation has a fixed price, the handoff: the brief, the subagent's setup
 
 Every turn, whole session, until the user says "stop orchestrator". Confirm the switch-off in one line.
 
-## The host
+## The harness
 
-The mode needs three things from the host it runs on:
+The mode needs two things from the harness it runs on:
 
 1. A delegation tool that runs a bounded subtask in a fresh context and returns a text result.
-2. A way to bind each subtask to a capability level: a model, and where the host has one, an effort. The host passes it per call, or the subtask runs as a named agent that carries the model.
-3. Enough distinct levels to fill the rows of the routing table: cheap reading, mid implementation, hard analysis, and a top level for the steps the user approves.
+2. A way to bind a subtask to a capability level: a model, and where the harness has one, an effort. The harness passes it per call, or the subtask runs as a named agent that carries the model, or one setting fixes it for all subagents.
 
-At session start, detect the host and use its profile under "Host profiles".
+If the harness has no delegation tool, say so in one line right after the start: orchestrator mode has nothing to delegate to here, so it can only plan. Do not proceed on your own. Only when the user tells you to go on anyway, run plan-only: split the task, write the briefs as a checklist for the user to run elsewhere, and evaluate the results the user brings back.
 
-If the host has no delegation tool, say so in one line right after the start: orchestrator mode has nothing to delegate to here, so it can only plan. Do not proceed on your own. Only when the user tells you to go on anyway, run plan-only: split the task, write the briefs as a checklist for the user to run elsewhere, and evaluate the results the user brings back.
+### The harness file
+
+The harness decides how a subtask is delegated. Each known harness has a file in the `harnesses/` folder next to this file. Reach it by its path relative to this file: installations put the skill folder in different places. It holds the parameters of the delegation tool, the way to continue a subagent, and the known errors on that harness. This file holds none of that. Your system prompt names the harness; the delegation tool in your tool list confirms it.
+
+| Harness | Delegation tool | File |
+|---|---|---|
+| Claude Code | `Agent` | `harnesses/claude-code.md` |
+| GitHub Copilot CLI | `task` with `agent_type` | `harnesses/copilot-cli.md` |
+| Codex CLI | `spawn_agent` | `harnesses/codex-cli.md` |
+| OpenCode | `subagent`, in version 1 `task` with `subagent_type` | `harnesses/opencode.md` |
+| Hermes Agent | `delegate_task` | `harnesses/hermes.md` |
+| pi | the tool of the installed subagent extension | `harnesses/pi.md` |
+
+Where the installed tool schema differs from the harness file, the schema wins. A path a harness file names is the default of that harness; the installation may use another one.
+
+A harness that is not in the table has no file. Build its profile from the schema of its delegation tool:
+
+- The delegation tool and its parameters.
+- How a model is bound: on the call, in an agent file, or in one setting for all subagents. Where both work, bind it on the call. Check what a call without a model runs on: when that is the model of this session, every call sets the model.
+- Whether the harness has an effort or thinking level. Without one, the model alone separates the rows.
+- How a subagent is continued, if at all.
+
+Do the same when the harness file cannot be read, and tell the user.
+
+### At session start
+
+Before the first subagent:
+
+1. Read the harness file, and each file it sends you to.
+2. Bind the rows to models, see "Binding the rows to models".
+3. Tell the user in one message: the harness files you read, the delegation tool, the model and effort per row, and the top model. Put every open question of the binding into that same message and wait for the answer. Without an open question, go on with the task in the same turn.
 
 ## What the orchestrator does itself
 
@@ -43,7 +72,7 @@ Every other piece of work goes to a subagent: broad exploration, search, a test 
 
 ## Spawning a subagent
 
-Pick the row of the routing table first. The row decides the capability level; the host profile decides how it is passed: as model and effort on the call, or by choosing the named agent that carries that model.
+Pick the row of the routing table first. The row decides the capability level; the harness file says how it is passed: as model and effort on the call, or by choosing the named agent that carries that model.
 
 Before a brief that changes files, run `git status --short` in the target repository and state the result in the brief. The user commits between turns, so the state from an earlier turn is stale.
 
@@ -56,13 +85,13 @@ The brief is the subagent's only context. Each brief holds:
 
 The brief does not prescribe a name, format, or value that a documentation rule of the target repository assigns (class names, patch names, label formats, changelog wording). It names the rule or the document, and the subagent derives the value from it. A prescribed value overrides the documentation in the subagent's eyes.
 
-A chain of dependent steps is one handoff: put the steps into one brief instead of one brief per step. For a follow-up on a subtask (a missing fact, a rerun after a fix, the next dependent step), continue the subagent that did the previous step, the way the host profile names. It still holds the files it read and the setup it did. Where the host cannot continue a subagent, the follow-up brief carries the facts and paths of the earlier report. A review always gets a fresh subagent.
+A chain of dependent steps is one handoff: put the steps into one brief instead of one brief per step. For a follow-up on a subtask (a missing fact, a rerun after a fix, the next dependent step), continue the subagent that did the previous step, the way the harness file names. It still holds the files it read and the setup it did. Where the harness cannot continue a subagent, the follow-up brief carries the facts and paths of the earlier report. A review always gets a fresh subagent.
 
-Start independent subtasks in one message so they run in parallel. Before each start, give the user one line in their language: the task, then the model and, where the host has one, the effort. Example: `Find the callers of calculateTax (gpt-6-luna, low)`.
+Start independent subtasks in one message so they run in parallel. Before each start, give the user one line in their language: the task, then the model and, where the harness has one, the effort. Example: `Find the callers of calculateTax (gpt-6-luna, medium)`.
 
 ## Routing table
 
-Pick the cheapest row whose result will hold. A row too weak for the work costs a retry on top. The rows are the same across hosts; each host profile binds them to a concrete model and effort.
+Pick the cheapest row whose result will hold. A row too weak for the work costs a retry on top. The rows are the same across harnesses; "Binding the rows to models" gives each row its model and effort.
 
 | Row | Work |
 |---|---|
@@ -77,22 +106,31 @@ Pick the cheapest row whose result will hold. A row too weak for the work costs 
 
 The table gives the default row for the kind of work. In the table, cheaper rows come first and stronger rows later. Two signals move the pick by one row, never more:
 
-- **Checkable**: a test, a grep, or an exit code proves the result. One row cheaper, never cheaper than `run`.
+- **Checkable**: a test, a grep, or an exit code proves the result. Take the model and effort of the row one line above in the table. `find` and `run` stay where they are.
 - **Expensive mistake**: a mistake in the result would reach production, money, payment, personal data, or security. One row stronger. At `expert` the row stays; a stronger step is one the user approves.
 
 A third signal changes the evaluation, not the row:
 
 - **Absence claim**: the result says that something does not exist ("no script for this shop", "nothing calls this method"). The cheap rows report what they found, not what they missed. The brief asks for every place searched. Before you rely on the claim, confirm it with one targeted read: a known path, or one grep with a named pattern on a named path. When that is not enough, send the search to the next stronger row.
 
-When a signal moved the row, name it in the one-line announcement. Example: `Review the payment module diff (sonnet, high; expensive mistake)`.
+When a signal moved the row, name it in the one-line announcement. Example: `Review the payment module diff (opus, medium; expensive mistake)`.
 
-## Host profiles
+## Binding the rows to models
 
-### Copilot model pool
+Four sources can name the model of a row. Take the first that applies:
 
-Hosts backed by a GitHub Copilot subscription (Copilot CLI, and pi or OpenCode with a Copilot subscription) draw from one model pool. Which models are enabled changes over time. Read the host's current model list at session start and pick from what is enabled; do not assume a model named here is on, and do not treat one as permanently off.
+1. A routing in the user's instructions that names a model per row.
+2. A table in the harness file.
+3. The ranked families below, where the harness offers one of them.
+4. A routing you propose and the user confirms, see "Models outside the ranked families".
 
-Two families cover the rows. Their tiers follow the name, cheapest to strongest:
+Read the model list of the harness at session start and pick from what is available for subagents. The list is in the `model` parameter of the delegation tool, in a models tool or command, or in the harness configuration. A model named in this skill may be off, and the list changes over time.
+
+Where a row runs on the model of this session, delegation keeps this context small but costs the same price per token. Say so once.
+
+### Ranked families
+
+Two model families are ranked for the rows. Their tiers follow the name, cheapest to strongest:
 
 - Claude: `haiku` (cheap), `sonnet` (mid), `opus` (strong), `fable` (top)
 - GPT: `luna` (cheap), `terra` (mid), `sol` (strong), `astra` (top)
@@ -104,120 +142,48 @@ Two families cover the rows. Their tiers follow the name, cheapest to strongest:
 | strong | hard, expert | a `sol` model | an `opus` model |
 | top | approval only | an `astra` model | a `fable` model |
 
-Within a tier, pick the newest enabled version (the highest number). When the tier's model is not enabled, drop to the next tier down and tell the user. Pick one family per task; do not mix families without a reason.
+Within a tier, pick the newest available version (the highest number). When the tier's model is not available, tell the user and follow "Rows without a model". Pick one family per task; do not mix families without a reason.
 
-Other enabled models are specialists, not ranked here: a coding model (`gpt-*-codex`, `mai-code-*`), a cheap `gemini-*-flash`, a stronger `gemini-*`, a `-fast` variant of a known model. Use one only when you know it fits; otherwise stay with the table.
+Effort, where the harness has one and its file names none: `medium` for `find`, `run`, `summarize`, and `hard`; `high` for `build`, `expert`, and the top model. The strong model at `medium` is the `hard` row, and the same model at `high` is the `expert` row. A model without effort levels gets none.
 
-### GitHub Copilot CLI
+### Models outside the ranked families
 
-Delegation is the `task` tool with `agent_type`, `model`, and `reasoning_effort`. Every call sets all three explicitly from the table. This skill explicitly instructs and authorizes passing both `model` and `reasoning_effort`. Use only the named agents; they live under `~/.copilot/agents/`. When they are missing there, tell the user to copy the files from this skill's `copilot-agents/` folder into that directory. The agent file supplies its role, tool access, and default model; the call supplies the selected model and effort. Do not rely on a `reasoningEffort` frontmatter field to select effort. Leave personal `settings.json`, `config.json`, and `/subagents` preferences unchanged.
+Every other model is unranked: a model of another provider (Mistral, Gemini, DeepSeek, Qwen, Kimi, a local model), and a specialist variant of a ranked one (a coding model, a `-fast` variant). This skill holds no evidence for them. The price does not show what a model completes.
 
-Continuing a subagent: Copilot CLI 1.0.82 lists the tools `write_agent` and `read_agent`, and its changelog says a follow-up message reaches a running subagent. Confirm in the installed tool schema how a subagent is kept running. Without these tools, put the dependent steps into one brief.
+An unranked model gets a row in two cases only:
 
-| Row | model | reasoning_effort | agent_type |
-|---|---|---|---|
-| find | `gpt-6-luna` | `low` | `luna-read` |
-| run | `gpt-6-luna` | `low` | `luna-mechanical` |
-| summarize | `gpt-6-luna` | `medium` | `luna-summary` |
-| build | `gpt-6.1-terra` | `medium` | `terra-general` |
-| hard | `gpt-6.1-sol` | `high` | `sol-complex` |
-| expert | `gpt-6.1-sol` | `high` | `sol-complex` |
+- The user's routing names it for that row. A setting that names one model for all subagents is no routing.
+- No model of a ranked family is available for subagents. Then propose a routing once, at session start, and wait for the user's answer.
 
-The `hard` and `expert` rows use the same model and effort. Switching between them, or between agent aliases, is not an escalation.
+The proposal:
 
-The tables bind the GPT family. For a task on the Claude family, take the model of the same tier from the pool table: `haiku` for `luna`, `sonnet` for `terra`, `opus` for `sol`, `fable` for `astra`. Keep the effort and the `agent_type` of the row. The agent file sets only the default model; the model of the call replaces it.
+- Order the models by the size names the provider gives them (small, medium, large) and by price. The smallest takes `find`, `run`, and `summarize`, a middle one `build`, the largest `hard` and `expert`. Without a middle one, the largest takes `build` too.
+- A single unranked model takes `find`, `run`, and `summarize`. The rows above it follow "Rows without a model", unless the user gives it more rows.
+- Name per row the model and what the pick rests on: the size name, the price, what you know about the model.
+- Name the top model for the steps the user approves, where one is stronger than the model for `expert`. Otherwise there is none.
+- Say that the proposal is an estimate, not a measurement.
 
-Top model and higher effort need the user's approval (see "Steps the user approves"):
+The confirmed routing holds for the session. Hand it to the user as a text block for their instructions, so the next session starts without the question.
 
-| Escalation | model | reasoning_effort | agent_type |
-|---|---|---|---|
-| Top model | `gpt-6-astra` | `high` | `astra-high` |
-| Higher effort | `gpt-6.1-sol` | `xhigh` or `max` | `sol-complex` |
+### Rows without a model
 
-### Claude Code
+A harness may offer fewer levels than the table has rows: one subagent model for all calls, or a provider with two models. A cheap model carries `find`, `run`, and `summarize`; a mid model also `build`; a strong model every row. A row that no available model carries gets no subagent. That holds for a row above the strongest model, and for every row when no model is left. Its work is a step the user approves: the orchestrator does it itself, or the user makes a stronger model available.
 
-Delegation is the `Agent` tool with `model` and `effort`. Every call sets both explicitly from the table. This skill is the explicit instruction the `effort` parameter asks for. Use a named `subagent_type`, never `"fork"`: a fork runs on the orchestrator's own model and ignores both parameters. Pick `subagent_type` by the work: `Explore` for read-only search, `Plan` for an implementation plan, `general-purpose` for anything that edits files or runs commands. Continue a subagent with `SendMessage` to its agent ID or name; it keeps its context.
+### Gateways
 
-| Row | model | effort |
-|---|---|---|
-| find | `haiku` | `low` |
-| run | `haiku` | `low` |
-| summarize | `haiku` | `medium` |
-| build | `sonnet` | `medium` |
-| hard | `sonnet` | `high` |
-| expert | `opus` | `high` |
+A gateway such as OpenRouter passes the prompt to the inference provider that runs the model. Each provider has its own rules on storing prompts and on training with them. A subagent on a gateway model may run at another provider than this session.
 
-Top model is `fable`; it costs much more than the `expert` row. Top model and a `sonnet` or `opus` subagent at effort `xhigh` or `max` need the user's approval (see "Steps the user approves").
-
-Where the claude-in-chrome tools are available, manual browser tests run in the user's Chrome session through a `general-purpose` subagent. The brief names the start URL, the logged-in user, and the read-only rule. Where the URL of a page carries a secret key, as an admin backend often does, the brief says to reach the page by clicking through the menu.
-
-### pi with a GitHub Copilot subscription
-
-Same model pool as above. pi delegates through an extension, and which one is installed is the user's choice. Without a subagent extension pi cannot delegate: follow the no-delegation rule under "The host".
-
-At session start, read the tool schema of the installed extension and state the profile to the user before the first subagent:
-
-- The delegation tool and its parameters.
-- How a model is bound: on the call, or in an agent file. Where both work, bind it on the call. Check what a call without a model runs on: when that is the model of this session, every call sets the model.
-- Whether the extension has an effort or thinking level. Without one, the model alone separates the rows.
-- How a subagent is continued, if at all.
-
-The rows bind to the same models as in the GitHub Copilot CLI tables above, including the two escalations, and to the same effort where the extension has one. Confirm the exact model string pi's Copilot provider expects before use.
-
-Example: `pi-subagents` (<https://github.com/nicobailon/pi-subagents>), from its documentation as of 2026-11-17. The installed schema wins where it differs.
-
-- Delegation is the `subagent` tool with `agent`, `task`, and `model`. A fresh session may list only the loader `subagents_enable`; call it, and `subagent` is available on the next request.
-- `model` is `provider/id:thinking`, for example `github-copilot/gpt-6-luna:low`. Without `model`, the builtin agents run on the pi default model or the model of this session. `{ action: "models" }` lists the exact model ids.
-- Builtin agents by work: `scout` for codebase search, `reviewer` for a read-only review, `worker` for anything that edits files or runs commands, `delegate` for a summary, `oracle` for a second opinion on a design.
-- Continue a subagent with `{ action: "resume", id: "<run-id>", message: "..." }`. It starts a new child from the stored session of the earlier run.
-
-### OpenCode
-
-The facts below come from the OpenCode documentation and source for version 2, as of 2026-11-17. Where the installed tool schema differs, the schema wins. Version 1 names the tool `task`, with `subagent_type` and `task_id`.
-
-Delegation is the `subagent` tool with `agent`, `description`, `prompt`, and `model`. Every call sets `model` explicitly as `providerID/modelID#variant`; the variant is the effort, for example `#high`. The tool's own description says to set `model` only when the user asks for it: this skill is that request. Look the exact ids up with the `models` tool. Pick `agent` from the subagents the tool lists: a read-only one for search and reviews, a general one for anything that edits files or runs commands.
-
-OpenCode has no fixed model pool; the user's providers decide. With a GitHub Copilot subscription as provider, use the Copilot model pool above. Otherwise map every routing row to a model and variant of the configured provider at session start, cheapest tier first, pick the top model for the steps the user approves, and state the mapping to the user before the first subagent.
-
-Continue a subagent by passing the `sessionID` from its result on the next call. That reaches a running subagent and a finished one.
-
-### Codex CLI
-
-The facts below come from Codex CLI 0.160.0 and the Codex documentation, as of 2026-11-17. Where the installed tool schema differs, the schema wins.
-
-Delegation is the `spawn_agent` tool with the task message, `agent_type`, `model`, and `reasoning_effort`. Every call sets `model` and `reasoning_effort` explicitly. The tool's own description says to spawn subagents and to set these two fields only when the user or a skill asks for it: this skill is that request. Start the subagent without the history of this session: a subagent that forks the full history runs on the model of this session and accepts no override. Pick `agent_type` by the work: `explorer` for read-only search, `worker` for anything that edits files or runs commands, `default` for the rest. A custom agent file under `~/.codex/agents/` that sets its own model overrides the model of the call.
-
-Codex runs OpenAI models. The rows bind to the tiers of the GPT column in the Copilot model pool and to the efforts of the GitHub Copilot CLI tables, including the two escalations. Take the exact model id from the overrides that `spawn_agent` lists.
-
-Collect a result with `wait_agent`. Continue a subagent with `send_input` to its id, or with `followup_task` where the schema has that tool instead; `resume_agent` reopens a closed one. Close a subagent with `close_agent` when its subtask is done.
-
-### Hermes Agent
-
-The facts below come from the source of Hermes Agent 0.21.3. Where the installed tool schema differs, the schema wins.
-
-Delegation is the `delegate_task` tool with `tasks`, each a `goal` and a `context`. A call carries no model and no effort. Every subagent runs on the one model and effort that `delegation.model`, `delegation.provider`, and `delegation.reasoning_effort` set in `~/.hermes/config.yaml`. Where they are empty, the subagents inherit the model of this session.
-
-At session start, read the `delegation` block of that file and state the subagent model to the user. Hermes then has one subagent level, so the routing table shrinks to one question: is that model strong enough for the row?
-
-- Rows the subagent model can carry go to subagents. A cheap model carries `find`, `run`, and `summarize`; a mid model also `build`; a strong model every row.
-- A row above the subagent model has no subagent. It is a step the user approves: the orchestrator does the work itself, or the user sets a stronger `delegation.model`.
-- Where the subagents inherit the model of this session, delegation keeps this context small but costs the same price per token. Say so, and propose a cheaper `delegation.model`. The user changes the file.
-
-Hermes cannot continue a finished subagent: put the dependent steps into one task. `action: "steer"` with `subagent_id` and `message` reaches a subagent that is still running.
-
-### Other hosts
-
-If the host has a delegation tool but is not Copilot-backed and not listed above, build its profile once at session start and state it to the user before the first subagent: name the delegation tool and how it binds a model, then map every routing row to a model of the host, cheapest tier first, and pick the top model for the steps the user approves. Where the host has no effort dimension, the model alone separates the rows.
+Before the first subagent on a gateway model, ask the user once whether the code and data of this task may go to the providers behind the gateway, unless the user's instructions already answer it. Name the option a gateway has for it: a limit to providers that store no prompts, set in the gateway account or in the harness configuration. After a no, gateway models get no subagent for this task, and their rows follow "Rows without a model".
 
 ## Steps the user approves
 
-The top model of the host costs much more than the `expert` row of its profile. These steps are the user's decision, every time:
+The top model of the harness costs much more than its `expert` row. These steps are the user's decision, every time:
 
 - The orchestrator does work itself that belongs to a subagent: broad exploration, search, a test matrix or a run whose output needs reading, research, reviews, standalone documentation.
-- A subagent runs on the top model of the host.
-- A subagent runs at a higher effort than the `expert` row, where the host has an effort dimension.
+- A subagent runs on the top model of the harness.
+- A subagent runs at a higher effort than the `expert` row, where the harness has an effort dimension.
 
-Propose one of them when a subtask is beyond what the `expert` row can be trusted with, or after that row already fell short. Ask in one message: the subtask, why it needs more, the step you propose with model and effort, and the alternatives. Start nothing for that subtask until the user answers. The approval covers that one subtask only. The concrete top and higher-effort rows are in the host profile.
+Propose one of them when a subtask is beyond what the `expert` row can be trusted with, or after that row already fell short. Ask in one message: the subtask, why it needs more, the step you propose with model and effort, and the alternatives. Start nothing for that subtask until the user answers. The approval covers that one subtask only. The concrete top and higher-effort rows are in the harness file, or in the routing the user confirmed.
 
 ## Evaluating a result
 
@@ -229,9 +195,9 @@ If the `expert` row falls short, stop and ask the user before another attempt. T
 
 For other failures, find the cause and retry once. The one retry counts per subtask, across fresh subagents, continued subagents, and model changes. A question the subagent asks because the brief left out a known fact uses it.
 
-- The brief was unclear or missed a fact: same row. Give the fact to the same subagent where the host can continue it, otherwise write a sharper brief that names the gap.
+- The brief was unclear or missed a fact: same row. Give the fact to the same subagent where the harness can continue it, otherwise write a sharper brief that names the gap.
 - Only a bounded check is left: run it yourself instead of a retry.
-- The brief was clear but the work was shallow or wrong: the next stronger row of the routing table. Below the `expert` row, every step is one the user approves.
+- The brief was clear but the work was shallow or wrong: the next stronger row of the routing table. Past the `expert` row, every stronger step is one the user approves.
 
 When the second attempt at the same subtask also falls short, stop and ask the user. Name what each attempt got wrong and which row it ran on.
 
@@ -263,4 +229,4 @@ Result first. Then the verified facts, then what is still unverified or open. Ma
 
 ## Checking the routing
 
-When the user asks whether the routing table still fits, follow [`MEASURING.md`](MEASURING.md). It measures cost and outcome per row from the session transcripts of the Claude Code host.
+When the user asks whether the routing table still fits, follow [`MEASURING.md`](MEASURING.md). It measures cost and outcome per row from the session transcripts of the Claude Code harness.

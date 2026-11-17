@@ -1,6 +1,6 @@
 ---
 name: astra-high
-description: "Subagent of the orchestrator skill, only with the user's approval: the most capable model of the host."
+description: "Subagent of the orchestrator skill, only with the user's approval: the most capable model of the harness."
 model: gpt-6-astra
 include-custom-instructions: true
 ---
