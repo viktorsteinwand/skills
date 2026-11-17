@@ -1,4 +1,4 @@
-# agent-skills
+# Viktor Steinwand Skills
 
 Skills for AI coding agents such as Claude Code, GitHub Copilot CLI, Codex CLI, pi, OpenCode, and Hermes Agent. A skill is a folder with a `SKILL.md` file. The agent loads it when the user invokes the skill.
 
