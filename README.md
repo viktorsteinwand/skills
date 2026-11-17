@@ -46,3 +46,7 @@ The skill sets `disable-model-invocation: true`, so the model does not start the
 The skill assigns a model and a reasoning effort to each kind of subtask. It has fixed tables for the Claude and GPT model families. Where no model of these families is available, it proposes a routing at session start, and you confirm or correct it.
 
 To compare models before you write your own routing, see [Artificial Analysis](https://artificialanalysis.ai/models). It publishes quality scores, token prices, and the cost of a benchmark run per model and per reasoning effort.
+
+## License
+
+[MIT](LICENSE)
