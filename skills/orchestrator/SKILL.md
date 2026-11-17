@@ -90,7 +90,7 @@ When a signal moved the row, name it in the one-line announcement. Example: `Rev
 
 ### Copilot model pool
 
-Hosts backed by a GitHub Copilot subscription (Copilot CLI, and pi with a Copilot subscription) draw from one model pool. Which models are enabled changes over time. Read the host's current model list at session start and pick from what is enabled; do not assume a model named here is on, and do not treat one as permanently off.
+Hosts backed by a GitHub Copilot subscription (Copilot CLI, and pi or OpenCode with a Copilot subscription) draw from one model pool. Which models are enabled changes over time. Read the host's current model list at session start and pick from what is enabled; do not assume a model named here is on, and do not treat one as permanently off.
 
 Two families cover the rows. Their tiers follow the name, cheapest to strongest:
 
@@ -168,6 +168,30 @@ Example: `pi-subagents` (<https://github.com/nicobailon/pi-subagents>), from its
 - `model` is `provider/id:thinking`, for example `github-copilot/gpt-6-luna:low`. Without `model`, the builtin agents run on the pi default model or the model of this session. `{ action: "models" }` lists the exact model ids.
 - Builtin agents by work: `scout` for codebase search, `reviewer` for a read-only review, `worker` for anything that edits files or runs commands, `delegate` for a summary, `oracle` for a second opinion on a design.
 - Continue a subagent with `{ action: "resume", id: "<run-id>", message: "..." }`. It starts a new child from the stored session of the earlier run.
+
+### OpenCode
+
+The facts below come from the OpenCode documentation and source for version 2, as of 2026-11-17. Where the installed tool schema differs, the schema wins. Version 1 names the tool `task`, with `subagent_type` and `task_id`.
+
+Delegation is the `subagent` tool with `agent`, `description`, `prompt`, and `model`. Every call sets `model` explicitly as `providerID/modelID#variant`; the variant is the effort, for example `#high`. The tool's own description says to set `model` only when the user asks for it: this skill is that request. Look the exact ids up with the `models` tool. Pick `agent` from the subagents the tool lists: a read-only one for search and reviews, a general one for anything that edits files or runs commands.
+
+OpenCode has no fixed model pool; the user's providers decide. With a GitHub Copilot subscription as provider, use the Copilot model pool above. Otherwise map every routing row to a model and variant of the configured provider at session start, cheapest tier first, pick the top model for the steps the user approves, and state the mapping to the user before the first subagent.
+
+Continue a subagent by passing the `sessionID` from its result on the next call. That reaches a running subagent and a finished one.
+
+### Hermes Agent
+
+The facts below come from the source of Hermes Agent 0.21.3. Where the installed tool schema differs, the schema wins.
+
+Delegation is the `delegate_task` tool with `tasks`, each a `goal` and a `context`. A call carries no model and no effort. Every subagent runs on the one model and effort that `delegation.model`, `delegation.provider`, and `delegation.reasoning_effort` set in `~/.hermes/config.yaml`. Where they are empty, the subagents inherit the model of this session.
+
+At session start, read the `delegation` block of that file and state the subagent model to the user. Hermes then has one subagent level, so the routing table shrinks to one question: is that model strong enough for the row?
+
+- Rows the subagent model can carry go to subagents. A cheap model carries `find`, `run`, and `summarize`; a mid model also `build`; a strong model every row.
+- A row above the subagent model has no subagent. It is a step the user approves: the orchestrator does the work itself, or the user sets a stronger `delegation.model`.
+- Where the subagents inherit the model of this session, delegation keeps this context small but costs the same price per token. Say so, and propose a cheaper `delegation.model`. The user changes the file.
+
+Hermes cannot continue a finished subagent: put the dependent steps into one task. `action: "steer"` with `subagent_id` and `message` reaches a subagent that is still running.
 
 ### Other hosts
 
