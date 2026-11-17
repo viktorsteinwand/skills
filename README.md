@@ -47,6 +47,10 @@ The skill assigns a model and a reasoning effort to each kind of subtask. It has
 
 To compare models before you write your own routing, see [Artificial Analysis](https://artificialanalysis.ai/models). It publishes quality scores, token prices, and the cost of a benchmark run per model and per reasoning effort.
 
+## Contributing
+
+Bugs and change requests go to an issue. Questions and ideas for new skills go to Discussions. [CONTRIBUTING.md](CONTRIBUTING.md) says what each one must contain. Pull requests are open to collaborators only.
+
 ## License
 
 [MIT](LICENSE)

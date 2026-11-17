@@ -1,0 +1,30 @@
+name: Change to an existing skill
+description: A skill works as written, but it causes you a problem.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One problem per issue. Read [CONTRIBUTING.md](https://github.com/viktorsteinwand/skills/blob/main/CONTRIBUTING.md) first.
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      description: The name of the skill folder.
+      placeholder: orchestrator
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you wanted to do, and what the skill did. Describe the problem, not a finished solution.
+    validations:
+      required: true
+  - type: input
+    id: harness
+    attributes:
+      label: Harness and version
+      description: The agent software that runs the model, and its version.
+    validations:
+      required: false

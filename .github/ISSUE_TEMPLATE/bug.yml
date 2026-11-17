@@ -1,0 +1,52 @@
+name: Bug in a skill
+description: A skill behaves differently from what its files say.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One problem per issue. Read [CONTRIBUTING.md](https://github.com/viktorsteinwand/skills/blob/main/CONTRIBUTING.md) first.
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      description: The name of the skill folder.
+      placeholder: orchestrator
+    validations:
+      required: true
+  - type: input
+    id: harness
+    attributes:
+      label: Harness and version
+      description: The agent software that runs the model, and its version.
+      placeholder: Claude Code 2.1.326
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: The model of the session, and the model of the subagent where one was involved.
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps that show the bug
+      description: Number the steps. Start from a new session.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+      description: What you expected, and what happened. Quote an error message word for word.
+    validations:
+      required: true
+  - type: textarea
+    id: checked
+    attributes:
+      label: What you checked
+      description: The statements in this issue that you compared with the documentation or the installed program, and where.
+    validations:
+      required: false

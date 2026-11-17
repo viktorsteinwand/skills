@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question about a skill
+    url: https://github.com/viktorsteinwand/skills/discussions/categories/q-a
+    about: Ask a question about a skill.
+  - name: Idea for a new skill
+    url: https://github.com/viktorsteinwand/skills/discussions/categories/ideas
+    about: Describe a task that a new skill could take over.
