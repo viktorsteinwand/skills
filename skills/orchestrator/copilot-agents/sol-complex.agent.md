@@ -1,7 +1,7 @@
 ---
 name: sol-complex
 description: "Subagent of the orchestrator skill: unknown-cause or difficult bugs, demanding reviews, architecture, analysis where a mistake is expensive."
-model: gpt-6.1-sol
+model: gpt-6.2-sol
 include-custom-instructions: true
 ---
 

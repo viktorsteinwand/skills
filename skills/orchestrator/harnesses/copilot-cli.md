@@ -14,8 +14,8 @@ Continuing a subagent: Copilot CLI 1.0.82 lists the tools `write_agent` and `rea
 | run | `gpt-6-luna` | `medium` | `luna-mechanical` |
 | summarize | `gpt-6-luna` | `medium` | `luna-summary` |
 | build | `gpt-6.1-terra` | `high` | `terra-general` |
-| hard | `gpt-6.1-sol` | `medium` | `sol-complex` |
-| expert | `gpt-6.1-sol` | `high` | `sol-complex` |
+| hard | `gpt-6.2-sol` | `medium` | `sol-complex` |
+| expert | `gpt-6.2-sol` | `high` | `sol-complex` |
 
 The `hard` and `expert` rows use the same model and agent. The effort separates them.
 
@@ -25,7 +25,7 @@ Top model and higher effort need the user's approval (see "Steps the user approv
 
 | Escalation | model | reasoning_effort | agent_type |
 |---|---|---|---|
-| Higher effort | `gpt-6.1-sol` | `xhigh` | `sol-complex` |
-| Top model | `gpt-6-astra` | `high` | `astra-high` |
+| Higher effort | `gpt-6.2-sol` | `xhigh` | `sol-complex` |
+| Top model | `gpt-6.2-astra` | `high` | `astra-high` |
 
-Propose the higher effort first; it is the cheaper step. On the Artificial Analysis Intelligence Index of 2026-11-17, `gpt-6.1-sol` at `xhigh` scored 52.5 and `gpt-6-astra` at `high` 54.8, and the benchmark run of the first cost less than a quarter of the second. The Copilot CLI documentation names the level `max` for Anthropic models only: on the Claude family the higher effort is `xhigh` or `max`.
+Propose the higher effort first; it is the cheaper step. The Copilot CLI documentation names the level `max` for Anthropic models only: on the Claude family the higher effort is `xhigh` or `max`.
