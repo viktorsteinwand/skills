@@ -25,7 +25,7 @@ These are the default paths from the documentation of each harness, as of Novemb
 
 Two harnesses need more than the skill folder:
 
-- GitHub Copilot CLI needs the agent files. Copy `skills/orchestrator/copilot-agents/*.agent.md` to `~/.copilot/agents/` for one user, or to `.github/agents/` in a project. The files need GitHub Copilot CLI 1.0.100 or newer: its changelog lists the field `include-custom-instructions` for 1.0.86 and the `search` tool alias for 1.0.100.
+- GitHub Copilot CLI needs the agent files. Copy `skills/orchestrator/copilot-agents/*.agent.md` to `~/.copilot/agents/` for one user, or to `.github/agents/` in a project. Each file sets a GPT model as its default in the `model` field. The default applies only when the orchestrator names no model in a call. Check it before copying. When the agents are missing, the orchestrator asks about the defaults and copies the files itself. The files need GitHub Copilot CLI 1.0.100 or newer: its changelog lists the field `include-custom-instructions` for 1.0.86 and the `search` tool alias for 1.0.100.
 - pi needs an extension that adds subagents, for example [pi-subagents](https://github.com/nicobailon/pi-subagents). Without one, the skill can only plan.
 
 ## Use
