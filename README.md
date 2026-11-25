@@ -21,11 +21,11 @@ Copy the whole skill folder, for example `skills/orchestrator`, into the skills 
 | OpenCode | `~/.config/opencode/skills/`, `~/.claude/skills/`, or `~/.agents/skills/` | `.opencode/skills/`, `.claude/skills/`, or `.agents/skills/` |
 | Hermes Agent | `~/.hermes/skills/` | `.hermes/skills/` or `.agents/skills/`, after `hermes skills trust` |
 
-These are the default paths from the documentation of each harness, as of November 2026. An installation can move them, for example with `COPILOT_HOME`, `PI_CODING_AGENT_DIR`, or `HERMES_HOME`. On Windows a harness can use another default, as Hermes Agent does.
+These are the default paths from the documentation of each harness. An installation can move them, for example with `COPILOT_HOME`, `PI_CODING_AGENT_DIR`, or `HERMES_HOME`. On Windows a harness can use another default, as Hermes Agent does.
 
 Two harnesses need more than the skill folder:
 
-- GitHub Copilot CLI needs the agent files. Copy `skills/orchestrator/copilot-agents/*.agent.md` to `~/.copilot/agents/` for one user, or to `.github/agents/` in a project. Each file sets a GPT model as its default in the `model` field. The default applies only when the orchestrator names no model in a call. Check it before copying. When the agents are missing, the orchestrator asks about the defaults and copies the files itself. The files need GitHub Copilot CLI 1.0.100 or newer: its changelog lists the field `include-custom-instructions` for 1.0.86 and the `search` tool alias for 1.0.100.
+- GitHub Copilot CLI needs the agent files. Copy `skills/orchestrator/copilot-agents/*.agent.md` to `~/.copilot/agents/` for one user, or to `.github/agents/` in a project. Each file sets a GPT model as its default in the `model` field. The default applies only when the orchestrator names no model in a call. Check it before copying. When the agents are missing, the orchestrator asks about the defaults and copies the files itself.
 - pi needs an extension that adds subagents, for example [pi-subagents](https://github.com/nicobailon/pi-subagents). Without one, the skill can only plan.
 
 ## Use

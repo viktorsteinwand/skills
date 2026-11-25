@@ -36,7 +36,7 @@ The harness decides how a subtask is delegated. Each known harness has a file in
 | Claude Code | `Agent` | `harnesses/claude-code.md` |
 | GitHub Copilot CLI | `task` with `agent_type` | `harnesses/copilot-cli.md` |
 | Codex CLI | `spawn_agent` | `harnesses/codex-cli.md` |
-| OpenCode | `subagent`, in version 1 `task` with `subagent_type` | `harnesses/opencode.md` |
+| OpenCode | `subagent` or `task` | `harnesses/opencode.md` |
 | Hermes Agent | `delegate_task` | `harnesses/hermes.md` |
 | pi | the tool of the installed subagent extension | `harnesses/pi.md` |
 
