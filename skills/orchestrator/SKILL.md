@@ -36,7 +36,7 @@ The harness decides how a subtask is delegated. Each known harness has a file in
 | Claude Code | `Agent` | `harnesses/claude-code.md` |
 | GitHub Copilot CLI | `task` with `agent_type` | `harnesses/copilot-cli.md` |
 | Codex CLI | `spawn_agent` | `harnesses/codex-cli.md` |
-| OpenCode | `subagent`, in version 1 `task` with `subagent_type` | `harnesses/opencode.md` |
+| OpenCode | `subagent` or `task` | `harnesses/opencode.md` |
 | Hermes Agent | `delegate_task` | `harnesses/hermes.md` |
 | pi | the tool of the installed subagent extension | `harnesses/pi.md` |
 
@@ -117,10 +117,10 @@ When a signal moved the row, name it in the one-line announcement. Example: `Rev
 
 ## Binding the rows to models
 
-Four sources can name the model of a row. Take the first that applies:
+Four sources can name the model of a row. For each row, take the first that applies:
 
-1. A routing in the user's instructions that names a model per row.
-2. A table in the harness file.
+1. A model the user's instructions name for that row or its tier. The name is a model id, or a ranked tier such as `newest sol`. The instructions may name some rows only; the other rows follow the sources below.
+2. A table in the harness file that names a model. Where the table names a tier, the tier binds as in "Ranked families".
 3. The ranked families below, where the harness offers one of them.
 4. A routing you propose and the user confirms, see "Models outside the ranked families".
 
@@ -142,7 +142,17 @@ Two model families are ranked for the rows. Their tiers follow the name, cheapes
 | strong | hard, expert | a `sol` model | an `opus` model |
 | top | approval only | an `astra` model | a `fable` model |
 
-Within a tier, pick the newest available version (the highest number). When the tier's model is not available, tell the user and follow "Rows without a model". Pick one family per task; do not mix families without a reason.
+Within a tier, pick the newest available version (the highest number). When the tier's model is not available, tell the user and follow "Rows without a model". Pick one family per task; do not mix families without a reason. A row the user's instructions bind to another model is such a reason.
+
+The family of the rows the user's instructions leave open comes from the instructions too, for example `Orchestrator family: GPT`. Where the harness offers one ranked family only, take it. Where it offers both and the instructions name none, ask the user once at session start, before the first subagent. Hand the answer back as a text block for their instructions, one line per tier, so the next session starts without the question. Example:
+
+```
+Orchestrator routing:
+- cheap (find, run, summarize): newest luna
+- mid (build): newest terra
+- strong (hard, expert): newest sol
+- top (approval only): newest astra
+```
 
 Effort, where the harness has one and its file names none: `medium` for `find`, `run`, `summarize`, and `hard`; `high` for `build`, `expert`, and the top model. The strong model at `medium` is the `hard` row, and the same model at `high` is the `expert` row. A model without effort levels gets none.
 
