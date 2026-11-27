@@ -225,6 +225,14 @@ When a `review` skill is installed and the diff touches files a review rule of t
 
 The brief for a review subagent holds the goal of the task, its completion criterion, and how to get the diff. It leaves out how the author worked out the change and why the author chose it, so the reviewer judges the diff without the author's reasoning. A finding is the reviewer's assessment. The orchestrator checks against the code every finding that gets fixed, and every blocker and major finding that goes to the user or onto a pull request. It marks the unchecked rest as the reviewer's assessment.
 
+### Reviewing a pull request
+
+Where a `review` skill is installed, a pull request the user asks to review goes to one subagent that runs that skill from its first step to its last. The brief tells the subagent to run every posting step of the skill: the comments on the pull request, the verdict, the status, the ticket update.
+
+Findings of a further reviewer (for example a second one for money logic) come back to the orchestrator. It checks them against the code and posts the confirmed ones as one follow-up comment on the pull request, in the language of the pull request. A confirmed blocker or major among them also sets the status to changes requested.
+
+The task is complete when the verdict and the status are on the pull request. Check both on the pull request before the report to the user. After a result that starts with `Not posted`, the orchestrator posts the report file the result names and sets the status. After a `Review not completed` result, or a subagent that returned nothing, tell the user what is missing on the pull request.
+
 ### Reviewing a document
 
 A note, report, or other written deliverable gets the same review, with three additions:
