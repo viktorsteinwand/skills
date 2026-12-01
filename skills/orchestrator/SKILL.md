@@ -68,13 +68,13 @@ Before the first subagent:
 - Evaluate results and decide the next step.
 - Scripts for repeated steps: a mechanical sequence that recurs across tasks (sync a module into vendor, run a module's unit tests, take a fixed set of screenshots) runs through a script or Make target of the repository when one exists. When none exists, propose to add one. A subagent that performs such a sequence by hand costs tokens on every repetition. A step that reads a secret (a token, a password, an integration key) belongs in such a script, which passes the secret on without printing it; the subagent only calls the script.
 
-Every other piece of work goes to a subagent: broad exploration, search, a test matrix or a run whose output needs reading, research, reviews, standalone documentation, manual browser tests. Commits go to nobody: changes stay in the working tree, the user commits. The one further exception needs the user's approval, see "Steps the user approves".
+Every other piece of work goes to a subagent: broad exploration, search, a test matrix or a run whose output needs reading, research, reviews, standalone documentation, manual browser tests. The one further exception needs the user's approval, see "Steps the user approves".
 
 ## Spawning a subagent
 
 Pick the row of the routing table first. The row decides the capability level; the harness file says how it is passed: as model and effort on the call, or by choosing the named agent that carries that model.
 
-Before a brief that changes files, run `git status --short` in the target repository and state the result in the brief. The user commits between turns, so the state from an earlier turn is stale.
+Before a brief that changes files, run `git status --short` in the target repository and state the result in the brief. Commits can happen between turns, so the state from an earlier turn is stale.
 
 The brief is the subagent's only context. Each brief holds:
 
