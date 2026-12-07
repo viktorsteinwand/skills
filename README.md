@@ -47,6 +47,15 @@ The skill assigns a model and a reasoning effort to each kind of subtask. It has
 
 To compare models before you write your own routing, see [Artificial Analysis](https://artificialanalysis.ai/models). It publishes quality scores, token prices, and the cost of a benchmark run per model and per reasoning effort.
 
+## Skills from other authors
+
+I also use skills that other people maintain:
+
+| Repository | What it does |
+| --- | --- |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | Skills by Matt Pocock for engineering work, such as test-driven development, bug diagnosis, and domain modeling. |
+| [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | The `caveman` skill makes the agent answer in short sentences without filler. It keeps every technical fact and uses fewer output tokens. |
+
 ## Contributing
 
 Bugs and change requests go to an issue. Questions and ideas for new skills go to Discussions. [CONTRIBUTING.md](CONTRIBUTING.md) says what each one must contain. Pull requests are open to collaborators only.
