@@ -6,6 +6,18 @@ Every call sets `model` as `providerID/modelID`, or as `providerID/modelID#varia
 
 Pick `agent` from the subagents the tool lists: a read-only one for search and reviews, a general one for anything that edits files or runs commands.
 
-The models come from the providers configured in OpenCode. Bind the rows as "Binding the rows to models" in `SKILL.md` describes. A GitHub Copilot subscription offers both ranked families, GPT and Claude. OpenCode needs no agent files from this skill.
+The models come from the providers configured in OpenCode. When OpenRouter is available, use the table below unless the user's instructions name a model for a row. The table also applies when other providers are configured. Tell the user to start the orchestrator session with `openrouter/minimax/minimax-m4#max`, selected with `/models`.
+
+| Row | Model |
+|---|---|
+| find, run | `openrouter/deepseek/deepseek-v4.1-flash-1017#low` |
+| summarize | `openrouter/deepseek/deepseek-v4.1-flash-1017#high` |
+| build | `openrouter/minimax/minimax-m4#high` |
+| hard, expert | `openrouter/minimax/minimax-m4#max` |
+| top | none; ask the user before choosing a model outside this table |
+
+The `hard` and `expert` rows deliberately share the session model and effort. Say once that these subagents cost the same price per token as the session. There is no stronger configured row. If either row falls short, stop and ask the user.
+
+Check every ID and variant in the `models` tool at session start. If one is unavailable, follow "Rows without a model" and ask the user for a replacement. Without OpenRouter, bind the rows as "Binding the rows to models" in `SKILL.md` describes. A GitHub Copilot subscription offers both ranked families, GPT and Claude. OpenCode needs no agent files from this skill.
 
 Continue a subagent by passing the `sessionID` from its result on the next call. That reaches a running subagent and a finished one.
