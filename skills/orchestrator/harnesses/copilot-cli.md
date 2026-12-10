@@ -13,7 +13,7 @@ Copilot offers GPT and Claude models. The table names a tier; bind it as "Bindin
 | hard | strong | `medium` | `sol-complex` |
 | expert | strong | `high` | `sol-complex` |
 
-Cheap is `luna` or `haiku`, mid `terra` or `sonnet`, strong `sol` or `opus`, top `astra` or `fable`. The agent names hold for every model. On a `haiku` model, `summarize` runs at `high`.
+Cheap is `luna` or `haiku`, mid `terra` or `sonnet`, strong `sol` or `opus`, top `astra` or `fable`. The agent names hold for every model: the agent file sets the instructions and the tools, and the `model` of the call decides what runs. On a `haiku` model, `summarize` runs at `high`.
 
 Two steps need the user's approval (see "Steps the user approves" in `SKILL.md`). Propose them in this order:
 
@@ -22,11 +22,11 @@ Two steps need the user's approval (see "Steps the user approves" in `SKILL.md`)
 | Higher effort | strong | `xhigh`, or `max` where the tool offers it | `sol-complex` |
 | Top model | top | `high` | `astra-high` |
 
-Continue a running subagent with `write_agent` and read its result with `read_agent`. Without these tools, put the dependent steps into one brief.
+Where the `task` tool has a `sync` and a `background` mode, a follow-up needs a subagent that was started in `background` mode: `write_agent` reaches it, and `read_agent` reads its result. A subagent started in `sync` mode takes no message. Without `write_agent` and `read_agent`, put the dependent steps into one brief.
 
 ## Agent files
 
-The `agent_type` values are the agent files in this skill's `copilot-agents/` folder. Each file sets the role, the tools, and a default model. The default applies only when a call names no model.
+The `agent_type` values are the agent files in this skill's `copilot-agents/` folder. Each file sets a description and a default model; `luna-read` also limits the tools to reading and searching. The default applies only when a call names no model.
 
 When the `task` tool does not list these agents, ask the user once, before the first subagent. The built-in agents are no substitute and no answer option. The question:
 

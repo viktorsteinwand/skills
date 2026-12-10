@@ -1,6 +1,6 @@
 # Claude Code
 
-Delegation is the `Agent` tool with `model` and `effort`. Every call sets both from the table. This skill is the explicit instruction the `effort` parameter asks for. Use a named `subagent_type`, never `"fork"`: a fork runs on the orchestrator's own model and ignores both parameters. Pick `subagent_type` by the work: `Explore` for read-only search, `Plan` for an implementation plan, `general-purpose` for anything that edits files or runs commands. Continue a subagent with `SendMessage` to its agent ID or name; it keeps its context.
+Delegation is the `Agent` tool with `model` and `effort`. Every call sets both from the table. This skill is the explicit instruction the `effort` parameter asks for. Use a named `subagent_type`, never `"fork"`: a fork runs on the orchestrator's own model and ignores both parameters. Pick `subagent_type` by the work: `Explore` for read-only search, `Plan` for an implementation plan, `general-purpose` for anything that edits files or runs commands. Where the `Agent` tool says that a subagent runs in the background, its result arrives as a notification: do not poll, and do not read its output file. Continue a subagent with `SendMessage` to its agent ID or name; it keeps its context.
 
 | Row | model | effort |
 |---|---|---|
