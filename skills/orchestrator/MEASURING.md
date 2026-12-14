@@ -22,7 +22,7 @@ Completion: a table per model and effort with runs, cost, and the counts of HELD
 
 ## Limits
 
-- Prices in `scripts/subagent_costs.py` are list prices with a date. Check them before relying on the totals.
+- Prices in `scripts/subagent_costs.py` are list prices from the pricing page the script names. Check them before relying on the totals.
 - The script tells reviews from other work by the word "review" in the subagent description.
 - Claude Code repeats the usage of a reply on every line of that reply. The cost script counts each reply id once; any other count of the transcripts has to do the same.
 - A handful of sessions is a small sample. Name the number of runs behind each conclusion.

@@ -13,19 +13,19 @@ import os
 import sys
 from collections import defaultdict
 
-# Dollars per million tokens: input, cache write, cache read, output.
-# Source: model table of the claude-api skill, cached 2026-11-03.
-# Assumption: cache write costs 1.25 times the input price (5-minute cache).
+# Dollars per million tokens: input, 5-minute cache write, 1-hour cache write,
+# cache read, output.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing
 # Check the prices before relying on the totals.
 PRICES = {
-    "claude-fable-5-2": (8.00, 10.00, 0.20, 40.00),
-    "claude-opus-5-5": (4.00, 5.00, 0.20, 20.00),
-    "claude-sonnet-5-5": (2.00, 2.50, 0.10, 10.00),
-    "claude-haiku-5-5": (0.10, 0.125, 0.01, 0.50),
+    "claude-fable-5-2": (8.00, 10.00, 16.00, 0.20, 40.00),
+    "claude-opus-5-5": (4.00, 5.00, 8.00, 0.20, 20.00),
+    "claude-sonnet-5-5": (2.00, 2.50, 4.00, 0.10, 10.00),
+    "claude-haiku-5-5": (0.10, 0.125, 0.20, 0.01, 0.50),
 }
 # Haiku 5.5 costs five times as much for a prompt above 100K tokens.
 # This is a price fact, not a routing rule: the totals stay correct for long prompts.
-HAIKU_LONG_PROMPT_PRICES = (0.50, 0.625, 0.05, 2.50)
+HAIKU_LONG_PROMPT_PRICES = (0.50, 0.625, 1.00, 0.05, 2.50)
 HAIKU_LONG_PROMPT_TOKENS = 100_000
 
 # Models found in the transcripts without a price. Printed at the end.
@@ -34,19 +34,28 @@ unpriced_models = set()
 
 def message_cost(model, usage):
     fresh_input = usage.get("input_tokens", 0)
-    cache_write = usage.get("cache_creation_input_tokens", 0)
+    # The cache_creation object splits the writes by cache lifetime.
+    # Without it, every write counts as a 5-minute write.
+    cache_write_split = usage.get("cache_creation")
+    if cache_write_split:
+        cache_write_5m = cache_write_split.get("ephemeral_5m_input_tokens", 0)
+        cache_write_1h = cache_write_split.get("ephemeral_1h_input_tokens", 0)
+    else:
+        cache_write_5m = usage.get("cache_creation_input_tokens", 0)
+        cache_write_1h = 0
     cache_read = usage.get("cache_read_input_tokens", 0)
     output = usage.get("output_tokens", 0)
 
     prices = PRICES[model]
-    prompt_size = fresh_input + cache_write + cache_read
+    prompt_size = fresh_input + cache_write_5m + cache_write_1h + cache_read
     if model == "claude-haiku-5-5" and prompt_size > HAIKU_LONG_PROMPT_TOKENS:
         prices = HAIKU_LONG_PROMPT_PRICES
 
     dollars = fresh_input * prices[0]
-    dollars += cache_write * prices[1]
-    dollars += cache_read * prices[2]
-    dollars += output * prices[3]
+    dollars += cache_write_5m * prices[1]
+    dollars += cache_write_1h * prices[2]
+    dollars += cache_read * prices[3]
+    dollars += output * prices[4]
     return dollars / 1e6
 
 

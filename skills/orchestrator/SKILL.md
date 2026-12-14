@@ -68,7 +68,7 @@ Before the first subagent:
 - Evaluate results and decide the next step.
 - Scripts for repeated steps: a mechanical sequence that recurs across tasks (sync a module into vendor, run a module's unit tests, take a fixed set of screenshots) runs through a script or Make target of the repository when one exists. When none exists, propose to add one. A subagent that performs such a sequence by hand costs tokens on every repetition. A step that reads a secret (a token, a password, an integration key) belongs in such a script, which passes the secret on without printing it; the subagent only calls the script.
 
-Every other piece of work goes to a subagent: broad exploration, search, a test matrix or a run whose output needs reading, research, reviews, standalone documentation, manual browser tests. The one further exception needs the user's approval, see "Steps the user approves".
+Every other piece of work goes to a subagent: broad exploration, search, a test matrix or a run whose output needs reading, research, reading a ticket with its comments and attachments, reading library documentation, reviews, standalone documentation, manual browser tests. A ticket or a documentation page goes to the `summarize` row; the orchestrator reads its summary, not the raw source. The one further exception needs the user's approval, see "Steps the user approves".
 
 ## Spawning a subagent
 
@@ -80,12 +80,12 @@ The brief is the subagent's only context. Each brief holds:
 
 1. The goal and its completion criterion.
 2. Files, docs, and facts already known, and what is already ruled out. Name every file, document, script, and directory by its full path, with a line range instead of pasted content. A label coined in this session ("the helper script", "the decision record") is no address for the subagent. For a command: the working directory, the exact call, the configuration or environment file it needs, and the expected outcome. Include the setup this session already established (repository roots, tool paths, how the tests run), so the subagent does not discover it again.
-3. The scope: what the subagent leaves untouched, and the point where it stops and reports instead of investigating further.
+3. The scope: what the subagent leaves untouched, and the point where it stops and reports instead of investigating further. Long output goes to a file, and the subagent reads only the lines it needs, with a search or the last lines of the file. Everything it reads stays in its context and is paid again on each of its later calls.
 4. The report format: result first, changed files with line ranges, the evidence behind each claim (command plus output, or `file:line`), open questions. At most 30 lines. For each command run, the report adds the exact call, the exit code, and the path of a file with the full output; the brief names the directory for these files. A failed check quotes its error message and location verbatim.
 
 The brief does not prescribe a name, format, or value that a documentation rule of the target repository assigns (class names, patch names, label formats, changelog wording). It names the rule or the document, and the subagent derives the value from it. A prescribed value overrides the documentation in the subagent's eyes.
 
-A chain of dependent steps is one handoff: put the steps into one brief instead of one brief per step. For a follow-up on a subtask (a missing fact, a rerun after a fix, the next dependent step), continue the subagent that did the previous step, the way the harness file names. It still holds the files it read and the setup it did. Where the harness cannot continue a subagent, the follow-up brief carries the facts and paths of the earlier report. A review always gets a fresh subagent.
+A chain of dependent steps is one handoff: put the steps into one brief instead of one brief per step. For a follow-up on a subtask (a missing fact, a rerun after a fix, the next dependent step), continue the subagent that did the previous step only when the follow-up needs the files it read or the setup it did, the way the harness file names. Otherwise start a fresh subagent: a continued subagent pays its whole context again on every call, a fresh one starts with the base load only. The follow-up brief for a fresh subagent carries the facts and paths of the earlier report. A review always gets a fresh subagent.
 
 Start independent subtasks in one message so they run in parallel. Before each start, give the user one line in their language: the task, then the model and, where the harness has one, the effort. Example: `Find the callers of calculateTax (gpt-6-luna, medium)`.
 
@@ -189,7 +189,7 @@ Before the first subagent on a gateway model, ask the user once whether the code
 
 The top model of the harness costs much more than its `expert` row. These steps are the user's decision, every time:
 
-- The orchestrator does work itself that belongs to a subagent: broad exploration, search, a test matrix or a run whose output needs reading, research, reviews, standalone documentation.
+- The orchestrator does work itself that belongs to a subagent: broad exploration, search, a test matrix or a run whose output needs reading, research, reading a ticket or library documentation, reviews, standalone documentation.
 - A subagent runs on the top model of the harness.
 - A subagent runs at a higher effort than the `expert` row, where the harness has an effort dimension.
 
@@ -205,7 +205,7 @@ If the `expert` row falls short, stop and ask the user before another attempt. T
 
 For other failures, find the cause and retry once. The one retry counts per subtask, across fresh subagents, continued subagents, and model changes. A question the subagent asks because the brief left out a known fact uses it.
 
-- The brief was unclear or missed a fact: same row. Give the fact to the same subagent where the harness can continue it, otherwise write a sharper brief that names the gap.
+- The brief was unclear or missed a fact: same row. Give the fact to the same subagent when the retry needs the files it read or the setup it did and the harness can continue it, otherwise write a sharper brief that names the gap.
 - Only a bounded check is left: run it yourself instead of a retry.
 - The brief was clear but the work was shallow or wrong: the next stronger row of the routing table. Past the `expert` row, every stronger step is one the user approves.
 

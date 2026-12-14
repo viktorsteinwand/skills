@@ -11,6 +11,8 @@ Delegation is the `Agent` tool with `model` and `effort`. Every call sets both f
 | hard | `opus` | `medium` |
 | expert | `opus` | `high` |
 
+Where the price table at https://platform.claude.com/docs/en/about-claude/pricing lists a higher price for prompts over a token limit on the `haiku` model, keep each `haiku` subagent below that limit. Split a large reading task across several subagents.
+
 The top model is `fable` at `high`; it costs much more than the `expert` row. The top model and a subagent at effort `xhigh` or `max` need the user's approval (see "Steps the user approves" in `SKILL.md`).
 
 Where the claude-in-chrome tools are available, manual browser tests run in the user's Chrome session through a `general-purpose` subagent. The brief names the start URL, the logged-in user, and the read-only rule. Where the URL of a page carries a secret key, as an admin backend often does, the brief says to reach the page by clicking through the menu.
