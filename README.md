@@ -39,7 +39,7 @@ Start the mode by the name of the skill. It stays on until you say "stop orchest
 | pi | `/skill:orchestrator` |
 | OpenCode | `/skills`, then pick `orchestrator` |
 
-The skill sets `disable-model-invocation: true`, so the model does not start the mode on its own. Claude Code, GitHub Copilot CLI, pi, and OpenCode read this field. The Codex CLI documentation names another setting for it: `allow_implicit_invocation: false` in `agents/openai.yaml`, a file the skill folder carries. The documentation of Hermes Agent names no such field: there the model may load the skill when a task matches its description.
+The skill sets `disable-model-invocation: true`, so the model does not start the mode on its own. The mode assumes that you picked an expensive model when the session started, and the model cannot check that choice. The mode also changes how the whole session works until "stop orchestrator", so you decide when it starts. A side effect in Claude Code: the description of such a skill stays out of the context until you invoke it, so sessions that do not use the mode spend no tokens on it. Claude Code, GitHub Copilot CLI, pi, and OpenCode read this field. The Codex CLI documentation names another setting for it: `allow_implicit_invocation: false` in `agents/openai.yaml`, a file the skill folder carries. The documentation of Hermes Agent names no such field: there the model may load the skill when a task matches its description.
 
 ## Choosing models
 
